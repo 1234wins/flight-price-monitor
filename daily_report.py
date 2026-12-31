@@ -31,7 +31,12 @@ def load_thresholds(cfg: dict) -> dict[tuple[str, str], float]:
 
 def build_view_url(platform: str, from_city: str, to_city: str, depart_date: str) -> str:
     """返回对应平台的订票详情页链接（与开源项目 alerter._build_view_url 口径一致）。"""
+    from urllib.parse import quote
     return {
+        "google_flights": (
+            "https://www.google.com/travel/flights?q="
+            + quote(f"Flights from {from_city} to {to_city} on {depart_date}")
+        ),
         "ctrip": f"https://m.ctrip.com/html5/flight/swift/domestic/{from_city}/{to_city}/{depart_date}",
         "qunar": f"https://m.qunar.com/flight/{from_city}-{to_city}-{depart_date}",
         "tongcheng": f"https://m.ly.com/flight/{from_city}-{to_city}-{depart_date}",
