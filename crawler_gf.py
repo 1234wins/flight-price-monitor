@@ -8,6 +8,7 @@ GitHub Actions 海外 IP 访问 Google Flights 畅通，覆盖国内+国际航�
 import argparse
 import re
 import sqlite3
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
@@ -45,8 +46,10 @@ def parse_price(v) -> float | None:
     return float(m.group().replace(",", "")) if m else None
 
 
-def fetch_one(route: dict, date_str: str) -> dict | None:
+def fetch_one(route: dict, date_str: str, delay: float = 0) -> dict | None:
     """查询单条航线单日最低价，返回记录 dict 或 None。"""
+    if delay > 0:
+        time.sleep(delay)
     try:
         query = create_query(
             flights=[FlightQuery(
@@ -101,6 +104,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("-c", "--config", default="config.yaml")
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--limit", type=int, default=0, help="只跑前 N 个查询，0=全部（诊断用）")
+    ap.add_argument("--delay", type=float, default=0, help="每次查询前的秒数间隔（降限流）")
     args = ap.parse_args()
 
     cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
@@ -111,11 +116,13 @@ def main() -> None:
 
     routes = cfg.get("routes", [])
     tasks = [(r, d) for r in routes for d in (r.get("dates") or [])]
-    print(f"[gf] 共 {len(tasks)} 次查询（{len(routes)} 航线），并发 {args.workers}", flush=True)
+    if args.limit > 0:
+        tasks = tasks[: args.limit]
+    print(f"[gf] 共 {len(tasks)} 次查询（{len(routes)} 航线），并发 {args.workers}，间隔 {args.delay}s", flush=True)
 
     ok = 0
     with ThreadPoolExecutor(max_workers=args.workers) as ex:
-        futs = {ex.submit(fetch_one, r, d): (r, d) for r, d in tasks}
+        futs = {ex.submit(fetch_one, r, d, args.delay): (r, d) for r, d in tasks}
         for fut in as_completed(futs):
             rec = fut.result()
             if rec:
