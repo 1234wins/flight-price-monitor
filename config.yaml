@@ -1,0 +1,206 @@
+# 上海出发特价机票雷达 —— 候选池配置
+# 出发地：PVG(浦东) / SHA(虹桥)
+# 好价线：国内 ≤400，东南亚 ≤800，日韩/港澳台/其他周边 ≤900
+# dates 由 gen_dates.py 每次运行前自动填充（周末 + 节假日及前后各一天），无需手改
+# 候选池可随时增删 route；改完 Push 到仓库即可生效
+
+platforms:
+  - fliggy
+  - tuniu
+
+schedule:
+  interval_minutes: 999      # 本地常驻循环禁用，由 GitHub Actions cron 驱动
+  jitter_minutes: 0
+  run_on_start: true
+
+crawler:
+  headless: true
+  timeout_seconds: 45
+  max_attempts: 1
+  platform_workers: 6
+  delay_min: 2
+  delay_max: 6
+  debug: false
+  debug_dir: debug
+  user_data_dir: user_data
+
+output:
+  db_path: data/prices.db
+  log_path: logs/monitor.log
+
+notifier:
+  # 关闭项目内置「逐条降价推送」，统一由 daily_report.py 每日合并 1 条日报推送
+  push_drop_min: 30
+  push_rise_min: 50
+  notify_regular: false
+  serverchan:
+    enabled: false
+    send_key: ""
+    channel: ""
+
+routes:
+  # ==================== 国内 ≤ 400 ====================
+  # 华北 / 东北
+  - { from: PVG, from_name: 上海浦东, to: BJS, to_name: 北京,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: TSN, to_name: 天津,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: SJW, to_name: 石家庄,   alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: TYN, to_name: 太原,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: HET, to_name: 呼和浩特, alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: SHE, to_name: 沈阳,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: DLC, to_name: 大连,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: CGQ, to_name: 长春,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: HRB, to_name: 哈尔滨,   alert_threshold: 400, dates: [] }
+  # 华东 / 华中
+  - { from: PVG, from_name: 上海浦东, to: TNA, to_name: 济南,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: TAO, to_name: 青岛,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: YNT, to_name: 烟台,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: WEH, to_name: 威海,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: NKG, to_name: 南京,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: HFE, to_name: 合肥,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: WNZ, to_name: 温州,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: NGB, to_name: 宁波,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: KHN, to_name: 南昌,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: WUH, to_name: 武汉,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: CSX, to_name: 长沙,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: CGO, to_name: 郑州,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: LYV, to_name: 洛阳,     alert_threshold: 400, dates: [] }
+  # 华南
+  - { from: PVG, from_name: 上海浦东, to: CAN, to_name: 广州,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: SZX, to_name: 深圳,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: ZUH, to_name: 珠海,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: SWA, to_name: 揭阳,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: FOC, to_name: 福州,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: JJN, to_name: 泉州,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: XMN, to_name: 厦门,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: NNG, to_name: 南宁,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: KWL, to_name: 桂林,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: HAK, to_name: 海口,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: SYX, to_name: 三亚,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: ZHA, to_name: 湛江,     alert_threshold: 400, dates: [] }
+  # 西南 / 西北
+  - { from: PVG, from_name: 上海浦东, to: TFU, to_name: 成都,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: CKG, to_name: 重庆,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: KMG, to_name: 昆明,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: LJG, to_name: 丽江,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: DLU, to_name: 大理,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: KWE, to_name: 贵阳,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: XIY, to_name: 西安,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: LXA, to_name: 拉萨,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: LHW, to_name: 兰州,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: XNN, to_name: 西宁,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: INC, to_name: 银川,     alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: URC, to_name: 乌鲁木齐, alert_threshold: 400, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: DYG, to_name: 张家界,   alert_threshold: 400, dates: [] }
+
+  # -------------------- 虹桥 SHA · 国内 ≤ 400 --------------------
+  - { from: SHA, from_name: 上海虹桥, to: BJS, to_name: 北京,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: TSN, to_name: 天津,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: SJW, to_name: 石家庄,   alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: TYN, to_name: 太原,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: HET, to_name: 呼和浩特, alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: SHE, to_name: 沈阳,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: DLC, to_name: 大连,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: CGQ, to_name: 长春,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: HRB, to_name: 哈尔滨,   alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: TNA, to_name: 济南,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: TAO, to_name: 青岛,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: YNT, to_name: 烟台,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: WEH, to_name: 威海,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: NKG, to_name: 南京,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: HFE, to_name: 合肥,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: WNZ, to_name: 温州,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: NGB, to_name: 宁波,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: KHN, to_name: 南昌,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: WUH, to_name: 武汉,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: CSX, to_name: 长沙,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: CGO, to_name: 郑州,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: LYV, to_name: 洛阳,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: CAN, to_name: 广州,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: SZX, to_name: 深圳,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: ZUH, to_name: 珠海,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: SWA, to_name: 揭阳,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: FOC, to_name: 福州,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: JJN, to_name: 泉州,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: XMN, to_name: 厦门,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: NNG, to_name: 南宁,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: KWL, to_name: 桂林,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: HAK, to_name: 海口,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: SYX, to_name: 三亚,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: ZHA, to_name: 湛江,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: TFU, to_name: 成都,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: CKG, to_name: 重庆,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: KMG, to_name: 昆明,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: LJG, to_name: 丽江,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: DLU, to_name: 大理,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: KWE, to_name: 贵阳,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: XIY, to_name: 西安,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: LXA, to_name: 拉萨,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: LHW, to_name: 兰州,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: XNN, to_name: 西宁,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: INC, to_name: 银川,     alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: URC, to_name: 乌鲁木齐, alert_threshold: 400, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: DYG, to_name: 张家界,   alert_threshold: 400, dates: [] }
+
+  # ==================== 东南亚 ≤ 800 ====================
+  - { from: PVG, from_name: 上海浦东, to: BKK, to_name: 曼谷,     alert_threshold: 800, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: HKT, to_name: 普吉,     alert_threshold: 800, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: CNX, to_name: 清迈,     alert_threshold: 800, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: SIN, to_name: 新加坡,   alert_threshold: 800, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: KUL, to_name: 吉隆坡,   alert_threshold: 800, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: DPS, to_name: 巴厘岛,   alert_threshold: 800, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: CGK, to_name: 雅加达,   alert_threshold: 800, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: SGN, to_name: 胡志明市, alert_threshold: 800, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: HAN, to_name: 河内,     alert_threshold: 800, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: MNL, to_name: 马尼拉,   alert_threshold: 800, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: CEB, to_name: 宿务,     alert_threshold: 800, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: PNH, to_name: 金边,     alert_threshold: 800, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: REP, to_name: 暹粒,     alert_threshold: 800, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: RGN, to_name: 仰光,     alert_threshold: 800, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: VTE, to_name: 万象,     alert_threshold: 800, dates: [] }
+
+  - { from: SHA, from_name: 上海虹桥, to: BKK, to_name: 曼谷,     alert_threshold: 800, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: HKT, to_name: 普吉,     alert_threshold: 800, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: CNX, to_name: 清迈,     alert_threshold: 800, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: SIN, to_name: 新加坡,   alert_threshold: 800, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: KUL, to_name: 吉隆坡,   alert_threshold: 800, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: DPS, to_name: 巴厘岛,   alert_threshold: 800, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: CGK, to_name: 雅加达,   alert_threshold: 800, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: SGN, to_name: 胡志明市, alert_threshold: 800, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: HAN, to_name: 河内,     alert_threshold: 800, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: MNL, to_name: 马尼拉,   alert_threshold: 800, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: CEB, to_name: 宿务,     alert_threshold: 800, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: PNH, to_name: 金边,     alert_threshold: 800, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: REP, to_name: 暹粒,     alert_threshold: 800, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: RGN, to_name: 仰光,     alert_threshold: 800, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: VTE, to_name: 万象,     alert_threshold: 800, dates: [] }
+
+  # ==================== 日韩 / 港澳台 / 其他周边 ≤ 900 ====================
+  - { from: PVG, from_name: 上海浦东, to: TYO, to_name: 东京,     alert_threshold: 900, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: OSA, to_name: 大阪,     alert_threshold: 900, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: FUK, to_name: 福冈,     alert_threshold: 900, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: CTS, to_name: 札幌,     alert_threshold: 900, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: OKA, to_name: 冲绳,     alert_threshold: 900, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: SEL, to_name: 首尔,     alert_threshold: 900, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: PUS, to_name: 釜山,     alert_threshold: 900, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: CJU, to_name: 济州,     alert_threshold: 900, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: HKG, to_name: 香港,     alert_threshold: 900, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: MFM, to_name: 澳门,     alert_threshold: 900, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: TPE, to_name: 台北,     alert_threshold: 900, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: KHH, to_name: 高雄,     alert_threshold: 900, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: ULN, to_name: 乌兰巴托, alert_threshold: 900, dates: [] }
+  - { from: PVG, from_name: 上海浦东, to: ALA, to_name: 阿拉木图, alert_threshold: 900, dates: [] }
+
+  - { from: SHA, from_name: 上海虹桥, to: TYO, to_name: 东京,     alert_threshold: 900, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: OSA, to_name: 大阪,     alert_threshold: 900, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: FUK, to_name: 福冈,     alert_threshold: 900, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: CTS, to_name: 札幌,     alert_threshold: 900, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: OKA, to_name: 冲绳,     alert_threshold: 900, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: SEL, to_name: 首尔,     alert_threshold: 900, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: PUS, to_name: 釜山,     alert_threshold: 900, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: CJU, to_name: 济州,     alert_threshold: 900, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: HKG, to_name: 香港,     alert_threshold: 900, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: MFM, to_name: 澳门,     alert_threshold: 900, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: TPE, to_name: 台北,     alert_threshold: 900, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: KHH, to_name: 高雄,     alert_threshold: 900, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: ULN, to_name: 乌兰巴托, alert_threshold: 900, dates: [] }
+  - { from: SHA, from_name: 上海虹桥, to: ALA, to_name: 阿拉木图, alert_threshold: 900, dates: [] }
