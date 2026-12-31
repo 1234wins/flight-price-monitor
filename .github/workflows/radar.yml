@@ -19,9 +19,7 @@ jobs:
           python-version: '3.12'
 
       - name: 安装依赖
-        run: |
-          pip install -r requirements.txt
-          pip install -r requirements-daily.txt
+        run: pip install -r requirements-daily.txt
 
       - name: 生成出行日期（周末 + 节假日前后各一天）
         run: python gen_dates.py --lookahead 14
@@ -29,10 +27,10 @@ jobs:
       - name: 拆分候选池为 4 个分片
         run: python split_config.py --shards 4
 
-      - name: 4 个分片并行抓取票价
+      - name: 4 个分片并行抓取票价（Google Flights）
         run: |
           for i in 1 2 3 4; do
-            python main.py --once -c config_$i.yaml &
+            python crawler_gf.py -c config_$i.yaml --workers 2 &
           done
           wait
 
