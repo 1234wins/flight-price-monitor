@@ -6,6 +6,23 @@ on:
     # 06:30 BJT = 前一天 22:30 UTC
     - cron: '30 22 * * *'
   workflow_dispatch:
+    inputs:
+      shards:
+        description: '分片数（诊断填 1，生产默认 4）'
+        default: '4'
+        required: true
+      workers:
+        description: '每分片并发（诊断填 1，生产默认 2）'
+        default: '2'
+        required: true
+      delay:
+        description: '每次查询间隔秒（降限流，诊断填 2）'
+        default: '0'
+        required: true
+      limit:
+        description: '每分片查询条数（0=全部，诊断填 3）'
+        default: '0'
+        required: true
 
 jobs:
   scan-and-report:
@@ -24,13 +41,17 @@ jobs:
       - name: 生成出行日期（周末 + 节假日前后各一天）
         run: python gen_dates.py --lookahead 14
 
-      - name: 拆分候选池为 4 个分片
-        run: python split_config.py --shards 4
+      - name: 拆分候选池
+        run: python split_config.py --shards ${{ inputs.shards || '4' }}
 
-      - name: 4 个分片并行抓取票价（Google Flights）
+      - name: 分片并行抓取票价（Google Flights）
         run: |
-          for i in 1 2 3 4; do
-            python crawler_gf.py -c config_$i.yaml --workers 2 &
+          SHARDS=${{ inputs.shards || '4' }}
+          WORKERS=${{ inputs.workers || '2' }}
+          DELAY=${{ inputs.delay || '0' }}
+          LIMIT=${{ inputs.limit || '0' }}
+          for i in $(seq 1 $SHARDS); do
+            python crawler_gf.py -c config_$i.yaml --workers $WORKERS --delay $DELAY --limit $LIMIT &
           done
           wait
 
