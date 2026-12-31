@@ -1,7 +1,7 @@
 """读取当日抓取结果，筛出低于各路线好价线的票价，合并成 1 条 Server酱日报推送。
 
-依赖开源项目 core/storage.py 建立的 flight_prices 表；与 main.py --once 在同一次
-Actions 运行中顺序执行，共用 data/prices.db，无需跨运行持久化。
+依赖开源项目 core/storage.py 建立的 flight_prices 表；兼容单库 data/prices.db 与
+分片并行产生的 data/prices_1.db ... data/prices_N.db，读取全部库合并出日报。
 """
 import os
 import sqlite3
@@ -46,28 +46,37 @@ def main() -> None:
 
     cfg = yaml.safe_load(Path("config.yaml").read_text(encoding="utf-8"))
     thresholds = load_thresholds(cfg)
-    db_path = cfg.get("output", {}).get("db_path", "data/prices.db")
-    if not Path(db_path).exists():
-        raise SystemExit(f"数据库不存在：{db_path}，请先运行 main.py --once")
+    default_db = Path(cfg.get("output", {}).get("db_path", "data/prices.db"))
+    db_dir = default_db.parent
+    db_files = sorted(db_dir.glob("prices*.db")) if db_dir.exists() else []
+    if not db_files:
+        raise SystemExit(f"未找到抓取数据库：{db_dir}/prices*.db，请先运行 main.py")
 
     # fetched_at 由 runner 本地时间写入（UTC），筛选须用同一时区
     run_day = date.today().isoformat()
     report_day = datetime.now(BJT).date().isoformat()
 
-    conn = sqlite3.connect(db_path)
-    conn.row_factory = sqlite3.Row
-    rows = conn.execute(
-        """
-        SELECT platform, from_city, to_city, depart_date,
-               MIN(price) AS price, airline, flight_no, depart_time
-        FROM flight_prices
-        WHERE substr(fetched_at, 1, 10) = ? AND checked_kg = 0
-        GROUP BY from_city, to_city, depart_date, platform
-        ORDER BY price ASC
-        """,
-        (run_day,),
-    ).fetchall()
-    conn.close()
+    rows = []
+    for db in db_files:
+        conn = sqlite3.connect(db)
+        conn.row_factory = sqlite3.Row
+        try:
+            rows.extend(conn.execute(
+                """
+                SELECT platform, from_city, to_city, depart_date,
+                       MIN(price) AS price, airline, flight_no, depart_time
+                FROM flight_prices
+                WHERE substr(fetched_at, 1, 10) = ? AND checked_kg = 0
+                GROUP BY from_city, to_city, depart_date, platform
+                ORDER BY price ASC
+                """,
+                (run_day,),
+            ).fetchall())
+        except sqlite3.OperationalError:
+            # 跳过尚未建表的空库
+            pass
+        finally:
+            conn.close()
 
     # 每个 (出发地, 目的地, 出发日) 取全平台最低价
     best: dict[tuple[str, str, str], sqlite3.Row] = {}
